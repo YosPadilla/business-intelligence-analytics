@@ -1,0 +1,41 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+Total Guías = COUNTROWS(Guias)
+
+Guías Abiertas =
+    CALCULATE(
+        [Total Guías],
+        NOT (
+            Guias[EstatusLimpio] IN {
+                "Cerrado",
+                "Recibido",
+                "Cancelado"
+            }
+        )
+    )
+
+En Despacho =
+    CALCULATE(
+        [Total Guías],
+        Guias[EstatusLimpio] IN {
+            "En proceso de despacho",
+            "Proceso de despacho"
+        }
+    )
+
+Pendientes por Tomar =
+    CALCULATE(
+        [Total Guías],
+        Guias[EstadoCargaLimpio] = "Pendiente de comprador"
+    )
+
+Guías sin Aduana Mapeada =
+    SUMX(
+        Guias,
+        IF(
+            NOT ISBLANK(Guias[AduanaKey])
+                && ISBLANK(RELATED(DimAduanas[EstadoMapa])),
+            1,
+            0
+        )
+    )

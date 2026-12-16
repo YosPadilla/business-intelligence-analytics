@@ -1,0 +1,17 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+Total Spend = SUM('FactProductionCost'[AmountLocalCurrency])
+
+Total Inbound = SUM('FactProductionCost'[Inbound])
+
+Total Outbound = SUM('FactProductionCost'[Outbound])
+
+Total Flow = [Total Inbound] + [Total Outbound]
+
+Transactions = COUNTROWS('FactProductionCost')
+
+Inbound % of Flow = DIVIDE([Total Inbound], [Total Flow], 0)
+
+Outbound % of Flow = DIVIDE([Total Outbound], [Total Flow], 0)
+
+Expense Amount = SUM('FactExpenseType'[ExpenseAmount])

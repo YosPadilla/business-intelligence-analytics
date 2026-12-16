@@ -1,0 +1,68 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+LAB Records = COUNTROWS(FactProduction_LAB)
+
+LAB Usable Records =
+    COALESCE(
+        CALCULATE(
+            [LAB Records],
+            KEEPFILTERS(
+                FactProduction_LAB[Disposition] = "LAB_USABLE"
+            )
+        ),
+        0
+    )
+
+LAB Review Records =
+    COALESCE(
+        CALCULATE(
+            [LAB Records],
+            KEEPFILTERS(
+                FactProduction_LAB[Disposition] = "REVIEW"
+            )
+        ),
+        0
+    )
+
+LAB Excluded Records =
+    COALESCE(
+        CALCULATE(
+            [LAB Records],
+            KEEPFILTERS(
+                FactProduction_LAB[Disposition] =
+                "EXCLUDED_NON_DAILY_OR_COPY"
+            )
+        ),
+        0
+    )
+
+LAB Usable Row % =
+    DIVIDE(
+        [LAB Usable Records],
+        [LAB Records],
+        0
+    )
+
+Reported Plan LAB = CALCULATE(SUM(FactProduction_LAB[PlannedQty]), KEEPFILTERS(FactProduction_LAB[Disposition] = "LAB_USABLE"))
+
+Reported Actual LAB = CALCULATE(SUM(FactProduction_LAB[ActualQty]), KEEPFILTERS(FactProduction_LAB[Disposition] = "LAB_USABLE"))
+
+Plan Achievement LAB % =
+    IF(
+        [Reported Plan LAB] > 0,
+        DIVIDE(
+            [Reported Actual LAB],
+            [Reported Plan LAB]
+        )
+    )
+
+Production Gap LAB =
+    IF(
+        NOT ISBLANK([Reported Plan LAB]) &&
+        NOT ISBLANK([Reported Actual LAB]),
+        [Reported Actual LAB] - [Reported Plan LAB]
+    )
+
+Production Shortfall LAB = CALCULATE(SUMX(FactProduction_LAB, MAX(0, FactProduction_LAB[PlannedQty] - FactProduction_LAB[ActualQty])), KEEPFILTERS(FactProduction_LAB[Disposition] = "LAB_USABLE"))
+
+Overproduction LAB = CALCULATE(SUMX(FactProduction_LAB, MAX(0, FactProduction_LAB[ActualQty] - FactProduction_LAB[PlannedQty])), KEEPFILTERS(FactProduction_LAB[Disposition] = "LAB_USABLE"))

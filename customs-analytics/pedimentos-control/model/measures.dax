@@ -1,0 +1,45 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+Total Paid = SUM(Fact_CustomsPayments[Total])
+
+Total VAT = SUM(Fact_CustomsPayments[VAT])
+
+Total DTA = SUM(Fact_CustomsPayments[DTA])
+
+Total IGI = SUM(Fact_CustomsPayments[IGI])
+
+Total PRV = SUM(Fact_CustomsPayments[PRV])
+
+Total VAT PRV = SUM(Fact_CustomsPayments[VAT PRV])
+
+Total Fines = SUM(Fact_CustomsPayments[Fine])
+
+Total REC = SUM(Fact_CustomsPayments[REC])
+
+Total Other Charges =
+    [Total DTA] +
+    [Total IGI] +
+    [Total PRV] +
+    [Total VAT PRV] +
+    [Total REC] +
+    [Total Fines]
+
+Customs Entries = DISTINCTCOUNT(Fact_CustomsPayments[Customs Entry])
+
+Average Paid per Pedimento =
+    DIVIDE(
+        [Total Paid],
+        [Customs Entries]
+    )
+
+Total SAT Required =
+    CALCULATE(
+        [Total Paid],
+        Fact_CustomsPayments[Requerido SAT] = "SI"
+    )
+
+Total Not SAT Required =
+    CALCULATE(
+        [Total Paid],
+        Fact_CustomsPayments[Requerido SAT] = "NO"
+    )

@@ -1,0 +1,23 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+Plan Total USD = SUM(FactMensual[PlanUSD])
+
+Real Total USD = SUM(FactMensual[RealUSD])
+
+Cumplimiento % = DIVIDE([Real Total USD], [Plan Total USD])
+
+Desviación USD = [Real Total USD] - [Plan Total USD]
+
+Faltante USD = SUMX(FactMensual, MAX(0, FactMensual[PlanUSD] - FactMensual[RealUSD]))
+
+Excedente USD = SUMX(FactMensual, MAX(0, FactMensual[RealUSD] - FactMensual[PlanUSD]))
+
+Clientes bajo plan = COUNTROWS(FILTER(VALUES(FactMensual[Cliente]), CALCULATE([Plan Total USD]) > 0 && CALCULATE([Real Total USD]) < CALCULATE([Plan Total USD])))
+
+Forecast Semanal Unidades = SUM(FactSemanal[ForecastSemanalQty])
+
+Real Semanal Unidades = SUM(FactSemanal[RealSemanalQty])
+
+Cumplimiento semanal % = DIVIDE([Real Semanal Unidades], [Forecast Semanal Unidades])
+
+Faltante semanal unidades = SUMX(FactSemanal, MAX(0, FactSemanal[ForecastSemanalQty] - FactSemanal[RealSemanalQty]))

@@ -1,0 +1,41 @@
+// Medidas seleccionadas del modelo. Copiar cada definición como medida en Power BI.
+
+Total Expedites = COUNTROWS(FactExpedites)
+
+Total Amount = SUM(FactExpedites[Amount])
+
+USD Amount =
+    CALCULATE(
+        [Total Amount],
+        FactExpedites[Currency] = "USD"
+    )
+
+MXN Amount =
+    CALCULATE(
+        [Total Amount],
+        FactExpedites[Currency] = "MXN"
+    )
+
+Not Invoiced Expedites =
+    CALCULATE(
+        [Total Expedites],
+        FactExpedites[BillingStatus] = "NOT INVOICED"
+    )
+
+Not Invoiced % =
+    DIVIDE(
+        [Not Invoiced Expedites],
+        [Total Expedites]
+    )
+
+Missing Tracking =
+    CALCULATE(
+        [Total Expedites],
+        FactExpedites[TrackingStatus] = "MISSING TRACKING"
+    )
+
+Missing Tracking % =
+    DIVIDE(
+        [Missing Tracking],
+        [Total Expedites]
+    )
